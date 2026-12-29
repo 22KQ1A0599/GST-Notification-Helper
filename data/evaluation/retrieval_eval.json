@@ -1,0 +1,158 @@
+
+[
+  {
+    "question_id": "Q001",
+    "query": "What is the procedure for revocation of cancellation of GST registration?",
+    "relevant_document_ids": ["DOC-0064"]
+  },
+  {
+    "question_id": "Q002",
+    "query": "How can a taxpayer apply for an extension of time to revoke cancelled GST registration?",
+    "relevant_document_ids": ["DOC-0064"]
+  },
+  {
+    "question_id": "Q003",
+    "query": "What procedure should the proper officer follow after receiving the decision on an extension request for revocation?",
+    "relevant_document_ids": ["DOC-0064"]
+  },
+  {
+    "question_id": "Q004",
+    "query": "What is the SOP for extending the time limit for filing FORM GST REG-21?",
+    "relevant_document_ids": ["DOC-0064"]
+  },
+  {
+    "question_id": "Q005",
+    "query": "What happens when an application for revocation is filed beyond 60 days but within 90 days?",
+    "relevant_document_ids": ["DOC-0064"]
+  },
+  {
+    "question_id": "Q006",
+    "query": "Which circular explains the extension of time for applying for revocation under section 30 of the CGST Act?",
+    "relevant_document_ids": ["DOC-0064"]
+  },
+  {
+    "question_id": "Q007",
+    "query": "What clarification was issued regarding filing an application for revocation of cancellation of GST registration under Removal of Difficulty Order 05/2019?",
+    "relevant_document_ids": ["DOC-0112"]
+  },
+  {
+    "question_id": "Q008",
+    "query": "What is Circular No. 99/18/2019-GST about?",
+    "relevant_document_ids": ["DOC-0112"]
+  },
+  {
+    "question_id": "Q009",
+    "query": "Which clarification concerns revocation applications under the Removal of Difficulty Order dated 23 April 2019?",
+    "relevant_document_ids": ["DOC-0112"]
+  },
+  {
+    "question_id": "Q010",
+    "query": "What guidance was issued on filing applications to revoke GST registration cancellation?",
+    "relevant_document_ids": ["DOC-0112"]
+  },
+  {
+    "question_id": "Q011",
+    "query": "Which circular discusses the one-time opportunity related to revocation of cancelled GST registration?",
+    "relevant_document_ids": ["DOC-0112"]
+  },
+  {
+    "question_id": "Q012",
+    "query": "What is the procedure for processing applications for cancellation of GST registration submitted in FORM GST REG-16?",
+    "relevant_document_ids": ["DOC-0135"]
+  },
+  {
+    "question_id": "Q013",
+    "query": "Which GST circular provides an SOP for processing cancellation applications in REG-16?",
+    "relevant_document_ids": ["DOC-0135"]
+  },
+  {
+    "question_id": "Q014",
+    "query": "What guidance is available for officers processing applications for cancellation of registration?",
+    "relevant_document_ids": ["DOC-0135"]
+  },
+  {
+    "question_id": "Q015",
+    "query": "Which circular explains the processing of FORM GST REG-16 applications?",
+    "relevant_document_ids": ["DOC-0135"]
+  },
+  {
+    "question_id": "Q016",
+    "query": "What is the place of supply for transportation services when goods are transported from India to a destination outside India?",
+    "relevant_document_ids": ["DOC-0028"]
+  },
+  {
+    "question_id": "Q017",
+    "query": "Is transportation of goods to a foreign destination treated as an inter-State supply when both supplier and recipient are in India?",
+    "relevant_document_ids": ["DOC-0028"]
+  },
+  {
+    "question_id": "Q018",
+    "query": "Can an Indian GST-registered recipient claim input tax credit on IGST charged for transportation of goods to a foreign destination?",
+    "relevant_document_ids": ["DOC-0028"]
+  },
+  {
+    "question_id": "Q019",
+    "query": "Which place-of-supply state code should be reported in GSTR-1 when the place of supply is a foreign country?",
+    "relevant_document_ids": ["DOC-0028"]
+  },
+  {
+    "question_id": "Q020",
+    "query": "From what date does the amended Rule 89(5) formula apply to refund applications under the inverted duty structure?",
+    "relevant_document_ids": ["DOC-0031"]
+  },
+  {
+    "question_id": "Q021",
+    "query": "Which Rule 89(5) formula applies to refund applications filed before 5 July 2022?",
+    "relevant_document_ids": ["DOC-0031"]
+  },
+  {
+    "question_id": "Q022",
+    "query": "Does the restriction on refund of unutilised ITC for specified goods under Chapters 15 and 27 apply to applications filed before 18 July 2022?",
+    "relevant_document_ids": ["DOC-0031"]
+  },
+  {
+    "question_id": "Q023",
+    "query": "From which date does the restriction on inverted duty structure refunds for specified goods under Chapters 15 and 27 apply?",
+    "relevant_document_ids": ["DOC-0031"]
+  },
+  {
+    "question_id": "Q024",
+    "query": "What GST rate applies to ropeway construction works contract services supplied to a Government Entity?",
+    "relevant_document_ids": ["DOC-0060"]
+  },
+  {
+    "question_id": "Q025",
+    "query": "Why does the concessional 12% GST rate not apply to the construction of a tourism ropeway?",
+    "relevant_document_ids": ["DOC-0060"]
+  },
+  {
+    "question_id": "Q026",
+    "query": "Under which entry of Notification No. 11/2017-Central Tax (Rate) is ropeway construction works contract classified?",
+    "relevant_document_ids": ["DOC-0060"]
+  },
+  {
+    "question_id": "Q027",
+    "query": "Does supplying a ropeway construction service to a Government Entity automatically make it eligible for the concessional 12% GST rate?",
+    "relevant_document_ids": ["DOC-0060"]
+  },
+  {
+    "question_id": "Q028",
+    "query": "Which GST form is issued to a registered person who fails to furnish returns under sections 39, 44 or 45?",
+    "relevant_document_ids": ["DOC-0082"]
+  },
+  {
+    "question_id": "Q029",
+    "query": "How many days does a taxpayer get to file a GST return after receiving FORM GSTR-3A?",
+    "relevant_document_ids": ["DOC-0082"]
+  },
+  {
+    "question_id": "Q030",
+    "query": "Which form is used for best-judgment assessment when a taxpayer does not file a return after receiving FORM GSTR-3A?",
+    "relevant_document_ids": ["DOC-0082"]
+  },
+  {
+    "question_id": "Q031",
+    "query": "Within what period after an ASMT-13 assessment order must a valid return be filed for the order to be deemed withdrawn?",
+    "relevant_document_ids": ["DOC-0082"]
+  }
+]

@@ -1,0 +1,31 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# IDE files
+.vscode/
+
+# Cache
+.cache/
+*.log
+
+# Original GST PDFs
+data/raw/
+
+# Temporary files
+.DS_Store
+Thumbs.db
+
+# Generated processed data
+data/processed/
+# Local Qdrant database
+data/qdrant/
