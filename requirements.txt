@@ -5,3 +5,5 @@ rank-bm25
 requests
 beautifulsoup4
 lxml
+networkx
+pyvis

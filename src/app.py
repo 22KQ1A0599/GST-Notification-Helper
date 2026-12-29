@@ -1,4 +1,7 @@
-
+import networkx as nx
+import streamlit.components.v1 as components
+import json
+import time
 import sys
 import re
 from pathlib import Path
@@ -283,7 +286,86 @@ def show_results(results, graph_mode=False):
             st.write("Retrieval method:", method)
             st.write(content)
 
+EVAL_FILE = BASE_DIR / "data/evaluation/retrieval_eval.json"
+TOP_K = 5
 
+
+def load_evaluation_questions():
+    with open(EVAL_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def get_chatbot_document_id(item, graph_mode=False):
+    if graph_mode:
+        return item.get("document_id", "")
+
+    record = item.get("record", item)
+    return record.get("document_id", "")
+
+
+def get_unique_document_ids(results, graph_mode=False):
+    document_ids = []
+    seen = set()
+
+    for item in results:
+        doc_id = get_chatbot_document_id(item, graph_mode)
+
+        if doc_id and doc_id not in seen:
+            seen.add(doc_id)
+            document_ids.append(doc_id)
+
+        if len(document_ids) == TOP_K:
+            break
+
+    return document_ids
+
+
+def calculate_query_metrics(query, results, graph_mode=False):
+    questions = load_evaluation_questions()
+
+    matched_question = next(
+        (
+            question for question in questions
+            if question["query"].strip().casefold() == query.strip().casefold()
+        ),
+        None
+    )
+
+    if matched_question is None:
+        return None
+
+    relevant_ids = set(matched_question["relevant_document_ids"])
+
+    retrieved_ids = get_unique_document_ids(
+        results,
+        graph_mode
+    )
+
+    relevant_flags = [
+        doc_id in relevant_ids for doc_id in retrieved_ids
+    ]
+
+    relevant_count = sum(relevant_flags)
+
+    precision = relevant_count / TOP_K
+
+    recall = (
+        relevant_count / len(relevant_ids)
+        if relevant_ids else 0
+    )
+
+    reciprocal_rank = 0
+
+    for rank, is_relevant in enumerate(relevant_flags, start=1):
+        if is_relevant:
+            reciprocal_rank = 1 / rank
+            break
+
+    return {
+        "Precision@5": precision,
+        "Recall@5": recall,
+        "MRR": reciprocal_rank
+    }
 
 # Overview
 if page == "Overview":
@@ -413,6 +495,24 @@ elif page == "Naive RAG":
 
     st.header("Naive RAG Retrieval")
 
+    st.info("""
+    ### Naive RAG – Traditional Retrieval-Augmented Generation
+
+    **What is it?**
+    A retrieval approach that finds relevant information from GST documents
+    and provides it to an LLM for answer generation.
+
+    **How it works?**
+    Uses BM25 keyword search and dense semantic search, combines rankings
+    using RRF, and applies cross-encoder reranking.
+
+    **Why I used it?**
+    To retrieve relevant GST information from a large PDF collection,
+    including questions with different wording.
+    """)
+
+    # Keep your existing search code below this line
+
     query = st.text_input("Enter a GST question")
 
     if st.button("Retrieve with Naive RAG") and query.strip():
@@ -429,22 +529,204 @@ elif page == "GraphRAG":
 
     st.header("GraphRAG Retrieval")
 
-    query = st.text_input("Enter a GST question", key="graph_query")
+    st.info("""
+    ### GraphRAG – Knowledge Graph-Based Retrieval-Augmented Generation
 
-    if st.button("Search Knowledge Graph") and query.strip():
+    **What is it?**
+    A retrieval approach that represents GST documents and their
+    relationships using a knowledge graph.
 
-        with st.spinner("Searching graph connections..."):
-            results, error = graph_search(query, top_k=5)
+    **How it works?**
+    Connects documents, chunks, GST references and sections as nodes
+    and relationships, then retrieves relevant connected information.
 
-        if error:
-            st.error(error)
+    **Why I used it?**
+    To identify relationships between GST notifications and references
+    and provide an alternative to traditional text-based retrieval.
+    """)
 
-        else:
-            st.success(
-                f"Retrieved {len(results)} graph evidence chunks."
+    # Keep your existing graph search code below this line
+    st.write(
+        "Explore relationships between GST documents, "
+        "chunks, notifications and sections."
+    )
+
+    graph_file = (
+        BASE_DIR
+        / "data/processed/graph/gst_knowledge_graph.graphml"
+    )
+
+    html_file = (
+        BASE_DIR
+        / "data/processed/graph/gst_interactive_graph.html"
+    )
+
+    if graph_file.exists() and html_file.exists():
+
+        # Load actual knowledge graph
+        graph = nx.read_graphml(graph_file)
+
+        # Community detection
+        undirected_graph = nx.Graph(graph)
+
+        communities = nx.community.louvain_communities(
+            undirected_graph,
+            seed=42
+        )
+
+        # Graph statistics
+        total_nodes = graph.number_of_nodes()
+        total_edges = graph.number_of_edges()
+
+        node_types = {}
+
+        for _, data in graph.nodes(data=True):
+            node_type = data.get("node_type", "Unknown")
+            node_types[node_type] = (
+                node_types.get(node_type, 0) + 1
             )
-            show_results(results, graph_mode=True)
 
+        st.subheader("Knowledge Graph Statistics")
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric("Total Nodes", total_nodes)
+        col2.metric("Relationships", total_edges)
+        col3.metric("Communities", len(communities))
+
+        # Node type statistics
+        st.subheader("Entity Distribution")
+
+        distribution = pd.DataFrame(
+            list(node_types.items()),
+            columns=["Entity Type", "Count"]
+        )
+
+        st.bar_chart(
+            distribution.set_index("Entity Type")
+        )
+
+        # Interactive visualization
+        st.subheader("Interactive GST Knowledge Graph")
+
+        st.caption(
+            "Drag nodes, zoom in and out, hover over nodes "
+            "to inspect details, and click nodes to explore connections."
+        )
+
+        with open(html_file, "r", encoding="utf-8") as file:
+            graph_html = file.read()
+
+        components.html(
+            graph_html,
+            height=750,
+            scrolling=True
+        )
+
+        # Node exploration
+        st.subheader("Explore Connected Entities")
+
+        all_nodes = list(graph.nodes())
+
+        selected_node = st.selectbox(
+            "Select a GST entity",
+            all_nodes,
+            format_func=lambda node: (
+                f"{node} ({graph.nodes[node].get('node_type', 'Unknown')})"
+            )
+        )
+
+        if selected_node:
+
+            node_data = graph.nodes[selected_node]
+
+            st.write("**Entity Details**")
+
+            st.json({
+                "Node ID": selected_node,
+                "Node Type": node_data.get(
+                    "node_type", "Unknown"
+                ),
+                **{
+                    key: value
+                    for key, value in node_data.items()
+                    if key != "node_type"
+                }
+            })
+
+            connected_entities = []
+
+            for source, target, data in graph.edges(
+                selected_node, data=True
+            ):
+                connected_entities.append({
+                    "Connected Entity": target,
+                    "Relationship": data.get(
+                        "relation", "RELATED"
+                    ),
+                    "Direction": "Outgoing"
+                })
+
+            for source, target, data in graph.in_edges(
+                selected_node, data=True
+            ):
+                connected_entities.append({
+                    "Connected Entity": source,
+                    "Relationship": data.get(
+                        "relation", "RELATED"
+                    ),
+                    "Direction": "Incoming"
+                })
+
+            st.write("**Connected Entities**")
+
+            if connected_entities:
+                st.dataframe(
+                    pd.DataFrame(connected_entities),
+                    use_container_width=True,
+                    hide_index=True
+                )
+            else:
+                st.info("No connected entities found.")
+
+        # Existing GraphRAG retrieval
+        st.divider()
+
+        st.subheader("Search GST Knowledge Graph")
+
+        query = st.text_input(
+            "Enter a GST question",
+            key="graph_query"
+        )
+
+        if st.button("Search Knowledge Graph") and query.strip():
+
+            with st.spinner("Searching graph connections..."):
+
+                results, error = graph_search(
+                    query,
+                    top_k=5
+                )
+
+            if error:
+                st.error(error)
+
+            else:
+                st.success(
+                    f"Retrieved {len(results)} graph evidence chunks."
+                )
+
+                show_results(
+                    results,
+                    graph_mode=True
+                )
+
+    else:
+
+        st.warning(
+            "Knowledge graph or interactive HTML file not found. "
+            "Run python src/graph_visualizer.py first."
+        )
 
 
 # Evaluation
@@ -540,7 +822,7 @@ elif page == "Evaluation":
 
             filtered_results = detailed_results[
                 detailed_results["method"] == selected_method
-            ]
+            ]   
 
             st.dataframe(
                 filtered_results,
@@ -580,6 +862,9 @@ elif page == "GST Chatbot":
 
         if st.button("✨ Generate Answer") and query.strip():
 
+            # 1. Measure retrieval time
+            retrieval_start = time.perf_counter()
+
             with st.spinner("Retrieving GST evidence..."):
                 if mode == "Naive RAG":
                     results = retrieve(query, top_k=5)
@@ -587,39 +872,95 @@ elif page == "GST Chatbot":
                 else:
                     results, error = graph_search(query, top_k=5)
                     graph_mode = True
+
                     if error:
                         st.error(error)
                         results = []
 
+            retrieval_time = time.perf_counter() - retrieval_start
+
             if results:
+
+                # 2. Filter retrieved evidence
                 answer_evidence = filter_answer_evidence(
                     query, results, graph_mode=graph_mode
                 )
 
                 st.subheader("💬 Answer")
 
+                generation_time = None
+
+                # 3. Generate answer and measure generation time
                 if answer_evidence:
+                    generation_start = time.perf_counter()
+
                     with st.spinner("Qwen is generating your answer..."):
-                        answer = generate_gst_answer(
-                            query, answer_evidence
-                        )
+                        answer = generate_gst_answer(query, answer_evidence)
+
+                    generation_time = time.perf_counter() - generation_start
 
                     st.success(answer)
+
                     st.caption(
                         f"Generated using {len(answer_evidence)} "
                         f"relevant chunks out of {len(results)} retrieved chunks."
                     )
                 else:
-                    st.warning(
-                        "No sufficiently relevant evidence was found."
+                    st.warning("No sufficiently relevant evidence was found.")
+
+                # 4. Calculate query-specific retrieval metrics
+                query_metrics = calculate_query_metrics(
+                    query, results, graph_mode
+                )
+
+                # 5. Display performance metrics
+                st.divider()
+                st.subheader("📊 Query Performance Metrics")
+
+                if query_metrics is not None:
+                    metric_cols = st.columns(5)
+
+                    metric_cols[0].metric(
+                        "Precision@5",
+                        f"{query_metrics['Precision@5']:.2f}"
                     )
 
+                    metric_cols[1].metric(
+                        "Recall@5",
+                        f"{query_metrics['Recall@5']:.2f}"
+                    )
+
+                    metric_cols[2].metric(
+                        "MRR",
+                        f"{query_metrics['MRR']:.2f}"
+                    )
+                else:
+                    st.info(
+                        "Retrieval ground truth is unavailable for this query. "
+                        "Precision@5, Recall@5 and MRR cannot be calculated."
+                    )
+
+                time_cols = st.columns(2)
+
+                time_cols[0].metric(
+                    "Retrieval Time",
+                    f"{retrieval_time:.2f} sec"
+                )
+
+                time_cols[1].metric(
+                    "Generation Time",
+                    f"{generation_time:.2f} sec"
+                    if generation_time is not None else "N/A"
+                )
+
+                # 6. Supporting documents
                 st.divider()
-                st.subheader(" Supporting GST Documents")
+                st.subheader("📄 Supporting GST Documents")
                 show_results(results, graph_mode=graph_mode)
 
             else:
                 st.warning("No supporting evidence was retrieved.")
+
 
     with mascot_col:
         st.markdown("<br><br>", unsafe_allow_html=True)
